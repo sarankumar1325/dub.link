@@ -59,11 +59,17 @@ export const getBillingStartDate = (billingCycleStart: number) => {
   const adjustedBillingCycleStart =
     getAdjustedBillingCycleStart(billingCycleStart);
 
-  if (currentDay <= adjustedBillingCycleStart) {
-    // if the current day is less than the billing cycle start, we need to go back a month
+  if (currentDay < adjustedBillingCycleStart) {
+    // the current cycle hasn't started yet, so it began last month
     const lastMonth = currentMonth === 0 ? 11 : currentMonth - 1; // if the current month is January, we need to go back to December
     const lastYear = currentMonth === 0 ? currentYear - 1 : currentYear; // if the current month is January, we need to go back a year
-    return new Date(lastYear, lastMonth, adjustedBillingCycleStart);
+    // clamp to the length of last month, not the current one
+    const daysInLastMonth = new Date(lastYear, lastMonth + 1, 0).getDate();
+    return new Date(
+      lastYear,
+      lastMonth,
+      Math.min(billingCycleStart, daysInLastMonth),
+    );
   } else {
     return new Date(currentYear, currentMonth, adjustedBillingCycleStart);
   }
